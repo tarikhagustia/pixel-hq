@@ -19,14 +19,17 @@ class LocalMedia {
 
   /** Ask for the microphone. Safe to call again to switch devices. */
   async initMic() {
-    const { settings, me } = get();
+    const { settings } = get();
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: { deviceId: settings.micId ? { exact: settings.micId } : undefined, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
       });
       this.audio?.stop();
       this.audio = stream.getAudioTracks()[0];
-      this.audio.enabled = me.mic;
+      // Re-read `me.mic` here (not before the await): the user may have toggled mute
+      // while the permission prompt/device switch was pending, and a stale snapshot
+      // would silently re-enable the track against the UI's "muted" state.
+      this.audio.enabled = get().me.mic;
       set({ micAvailable: true });
       this.emit('audio', this.audio);
       this.startVAD(stream);
