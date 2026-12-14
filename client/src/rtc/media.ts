@@ -80,12 +80,15 @@ class LocalMedia {
         // it silently falls back to video-only exactly like before this feature existed.
         const s = await navigator.mediaDevices.getDisplayMedia({
           video: { frameRate: { max: 15 } },
-          audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false },
+          audio: get().settings.shareAudio ? { echoCancellation: true, noiseSuppression: false, autoGainControl: false } : false,
         });
         this.screen = s.getVideoTracks()[0];
         this.screen.contentHint = 'detail';
         this.screen.onended = () => this.setScreen(false);
         this.screenAudio = s.getAudioTracks()[0] ?? null;
+        if (get().settings.shareAudio && !this.screenAudio) {
+          toast('🔇 This share has no sound. Browsers only send sound when you share a Chrome TAB with "Share tab audio" ticked (on Windows/ChromeOS the whole screen works too).');
+        }
         if (this.screenAudio) this.screenAudio.onended = () => { this.screenAudio = null; this.emit('screenAudio', null); };
       } catch {
         return; // user cancelled the picker
@@ -100,6 +103,14 @@ class LocalMedia {
     this.emit('screenAudio', this.screenAudio);
     patchMe({ screen: !!this.screen });
     send({ t: 'presence', p: { screen: !!this.screen } });
+  }
+
+  /** Turn the screen-share sound on/off (live while sharing; remembered for the next share). */
+  setShareAudio(on: boolean) {
+    set((s) => ({ settings: { ...s.settings, shareAudio: on } }));
+    if (!this.screen) return;
+    if (this.screenAudio) this.screenAudio.enabled = on;
+    else if (on) toast('No sound was captured for this share — stop and share again (pick a tab and tick "Share audio").');
   }
 
   /** Lightweight voice activity detection; broadcasts a `speaking` flag. */

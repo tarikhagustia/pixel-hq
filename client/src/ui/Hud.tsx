@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { EMOTES, type Status } from '../../../shared/protocol';
 import { zoneById } from '../game/map';
 import { set, useStore } from '../state/store';
-import { emote, leaveMeeting, openDM, setStatus, toggleCam, toggleMic, toggleMusic, toggleScreen, walkToPlayer, zoomBy } from './actions';
+import { emote, leaveMeeting, openDM, setStatus, toggleCam, toggleMic, toggleMusic, toggleScreen, toggleShareAudio, walkToPlayer, zoomBy } from './actions';
 import { statusOf } from './PeoplePanel';
 import { Portrait } from './Portrait';
 
@@ -60,6 +60,7 @@ export function Dock() {
   const ui = useStore((s) => s.ui);
   const micAvailable = useStore((s) => s.micAvailable);
   const music = useStore((s) => s.settings.music);
+  const shareAudio = useStore((s) => s.settings.shareAudio);
   const unread = useStore((s) => s.unread);
   const totalUnread = unread.global + unread.nearby + Object.values(unread.dm).reduce((a, b) => a + b, 0);
   return (
@@ -77,9 +78,14 @@ export function Dock() {
           {me.cam ? '📷' : '📷'}<span>{me.cam ? 'Cam on' : 'Cam off'}</span>
         </button>
         {me.inMeeting && (
-          <button className={`dock-btn ${me.screen ? 'on live' : ''}`} onClick={toggleScreen} title="Share your screen">
-            🖥️<span>{me.screen ? 'Stop share' : 'Share'}</span>
-          </button>
+          <div className="dock-split">
+            <button className={`dock-btn ${me.screen ? 'on live' : ''}`} onClick={toggleScreen} title="Share your screen">
+              🖥️<span>{me.screen ? 'Stop share' : 'Share'}</span>
+            </button>
+            <button className={`corner-toggle ${shareAudio ? 'on' : 'off'}`} onClick={toggleShareAudio}
+              title={shareAudio ? 'Screen share sound: ON (click to share without sound)' : 'Screen share sound: OFF (click to include sound)'}
+              aria-label="Toggle screen share sound">{shareAudio ? '🔊' : '🔇'}</button>
+          </div>
         )}
         <div className="dock-sep" />
         <button className={`dock-btn ${music ? 'on' : ''}`} onClick={toggleMusic} title={music ? 'Mute music (B)' : 'Play lofi music (B)'}>

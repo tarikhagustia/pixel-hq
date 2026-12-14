@@ -27,6 +27,8 @@ export interface Settings {
   camId: string;
   showNames: boolean;
   showRange: boolean;
+  /** include the computer/tab sound when sharing the screen */
+  shareAudio: boolean;
 }
 
 export interface Toast { id: number; text: string }
@@ -68,7 +70,7 @@ export const useStore = create<State>(() => ({
   selected: null,
   hint: null,
   toasts: [],
-  settings: { volume: 1, sfxVolume: 1, music: true, musicVolume: 0.4, zoom: 0, micId: '', camId: '', showNames: true, showRange: true, ...(saved?.settings ?? {}) },
+  settings: { volume: 1, sfxVolume: 1, music: true, musicVolume: 0.4, zoom: 0, micId: '', camId: '', showNames: true, showRange: true, shareAudio: true, ...(saved?.settings ?? {}) },
   micAvailable: false,
 }));
 

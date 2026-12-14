@@ -225,3 +225,13 @@ input[type='range'] { padding: 0; accent-color: var(--accent); }
 .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 .keys { margin: 0; padding-left: 18px; line-height: 1.8; }
 kbd { background: #fffaf0; border: 2px solid var(--wood-dark); border-bottom-width: 3px; border-radius: 4px; padding: 0 5px; font-family: var(--font); font-size: 13px; }
+
+/* screen-share sound toggle sitting on the corner of the Share button */
+.dock-split { position: relative; display: flex; }
+.corner-toggle {
+  position: absolute; top: -9px; right: -7px; width: 22px; height: 22px; padding: 0; z-index: 1;
+  font-size: 11px; line-height: 1; border-radius: 50%; border: 2px solid var(--outline); cursor: pointer;
+  display: grid; place-items: center; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+.corner-toggle.on { background: #dff3d0; }
+.corner-toggle.off { background: #ffe1dc; }
