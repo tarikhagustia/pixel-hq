@@ -225,3 +225,79 @@ input[type='range'] { padding: 0; accent-color: var(--accent); }
 .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 .keys { margin: 0; padding-left: 18px; line-height: 1.8; }
 kbd { background: #fffaf0; border: 2px solid var(--wood-dark); border-bottom-width: 3px; border-radius: 4px; padding: 0 5px; font-family: var(--font); font-size: 13px; }
+
+/* ---------- Touch / mobile layout ---------- */
+.office.touch { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.office.touch .world { touch-action: none; }
+.stick-zone {
+  position: absolute; left: 0; bottom: 64px; width: 46vw; max-width: 260px; height: 220px;
+  display: flex; align-items: center; justify-content: center; touch-action: none; pointer-events: auto;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.stick-base {
+  width: 128px; height: 128px; border-radius: 50%; position: relative; display: grid; place-items: center;
+  background: radial-gradient(rgba(255, 246, 229, 0.18), rgba(43, 29, 22, 0.35)); border: 3px solid rgba(43, 29, 22, 0.55);
+  box-shadow: inset 0 0 0 3px rgba(181, 120, 74, 0.55); opacity: 0.75; transition: opacity 0.15s;
+}
+.stick-base.active { opacity: 1; }
+.stick-knob {
+  width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(#f6e6c2, #d9b77f);
+  border: 3px solid var(--outline); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), inset 0 -4px 0 rgba(0, 0, 0, 0.12);
+  pointer-events: none; will-change: transform;
+}
+.action-btn {
+  position: absolute; right: 22px; bottom: calc(110px + env(safe-area-inset-bottom)); width: 74px; height: 74px; border-radius: 50%;
+  font-family: var(--font); font-size: 30px; font-weight: 700; color: #1f3a14; touch-action: none;
+  background: linear-gradient(#b5e48f, #6fb556); border: 3px solid var(--outline); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4); opacity: 0.8;
+}
+.action-btn.ready { opacity: 1; animation: pulse 1s ease-in-out infinite; }
+.action-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4); }
+@keyframes pulse { 50% { box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4), 0 0 0 6px rgba(143, 209, 106, 0.45); } }
+
+.compact .bottom-center { bottom: calc(6px + env(safe-area-inset-bottom)); left: 0; right: 0; transform: none; }
+.touch .hint { position: absolute; bottom: 196px; right: 12px; max-width: 60vw; font-size: 14px; }
+.compact .dock { max-width: calc(100vw - 12px); overflow-x: auto; scrollbar-width: none; gap: 3px; padding: 5px 6px; }
+.compact .dock-btn { min-width: 42px; padding: 4px 5px; font-size: 19px; }
+.compact .dock-btn span { display: none; }
+.compact .dock-sep { margin: 2px 1px; }
+.compact .top-left { top: calc(8px + env(safe-area-inset-top)); left: 8px; }
+.compact .player-card { padding: 4px 8px 4px 4px; gap: 6px; }
+.compact .pc-zone { display: none; }
+.compact .top-right { top: calc(8px + env(safe-area-inset-top)); right: 8px; gap: 4px; }
+.compact .top-right .zoom-ctl { display: none; }
+.compact .pill { padding: 5px 9px; font-size: 14px; }
+.compact .right-col {
+  top: auto; left: auto; right: 8px; bottom: calc(68px + env(safe-area-inset-bottom)); z-index: 3;
+  width: min(360px, calc(100vw - 16px)); height: min(42vh, 360px);
+}
+.compact .chat { flex: 1 1 auto; padding: 6px 8px; }
+.compact .people { max-height: 100%; }
+.compact .chat-list { min-height: 60px; font-size: 14px; }
+.compact .msg-text { font-size: 14px; }
+.compact .tabs button { padding: 2px 7px; font-size: 13px; }
+.compact .chat-input { margin-top: 6px; }
+.compact .chat-input input { font-size: 16px; padding: 5px 8px; } /* 16px stops iOS zooming into the field */
+@media (orientation: landscape) and (max-height: 500px) {
+  .compact .right-col { height: calc(100vh - 140px); width: min(340px, 45vw); }
+}
+.compact .toasts { top: 64px; left: 8px; right: 8px; }
+.compact .toast { max-width: 100%; font-size: 13px; }
+.compact .selected-card { left: 8px; right: 8px; width: auto; bottom: 74px; z-index: 4; }
+.compact .top-center { top: 64px; max-width: calc(100vw - 16px); }
+.compact .stage .tile.big { width: calc(100vw - 16px); min-width: 0; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .touch .stick-zone { bottom: 40px; height: 180px; }
+  .touch .action-btn { bottom: calc(70px + env(safe-area-inset-bottom)); width: 64px; height: 64px; }
+  .touch .hint { bottom: 150px; }
+}
+
+/* compact layout (phones and any narrow window): video tiles stay one small scrollable row */
+.compact .top-center { gap: 6px; }
+.compact .tiles { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; max-width: calc(100vw - 16px); padding: 2px; scrollbar-width: none; }
+.compact .media-strip.meeting .tile, .compact .tile { width: 84px; height: 60px; flex: 0 0 auto; }
+.compact .tile-name { font-size: 11px; }
+.compact .tile-avatar canvas { width: 34px !important; height: 34px !important; }
+.compact .meeting-banner { white-space: normal; font-size: 12px; text-align: center; padding: 4px 8px; }
+.compact .meeting-banner .muted { display: none; }
+.touch .toasts { top: auto; bottom: calc(300px + env(safe-area-inset-bottom)); align-items: center; pointer-events: none; }
+.compact .dock-btn { min-width: 38px; }

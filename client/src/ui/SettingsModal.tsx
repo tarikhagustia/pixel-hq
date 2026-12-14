@@ -67,6 +67,7 @@ export function SettingsModal() {
           <section>
             <h4>Controls</h4>
             <ul className="keys">
+              <li>📱 Phone/tablet: drag the stick to walk (push to the edge to run), <kbd>A</kbd> to sit / ride / talk</li>
               <li><kbd>WASD</kbd>/<kbd>↑↓←→</kbd> walk · <kbd>Shift</kbd> run · or click the floor</li>
               <li><kbd>E</kbd>/<kbd>Space</kbd> sit / stand · click a chair to walk there and sit</li>
               <li><kbd>Enter</kbd> chat · <kbd>Esc</kbd> back to the office</li>
