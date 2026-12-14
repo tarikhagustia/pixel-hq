@@ -36,6 +36,7 @@ export function toggleMusic() {
   set((s) => ({ settings: { ...s.settings, music: !s.settings.music } }));
   persistProfile();
 }
+export function toggleShareAudio() { media.setShareAudio(!get().settings.shareAudio); persistProfile(); }
 export function toggleScreen() { void media.setScreen(!get().me.screen); }
 
 export function leaveMeeting() {
