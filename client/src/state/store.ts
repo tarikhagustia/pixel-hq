@@ -58,7 +58,7 @@ export const useStore = create<State>(() => ({
   me: {
     name: saved?.name ?? '',
     avatar: saved?.avatar ?? DEFAULT_AVATARS[Math.floor(Math.random() * DEFAULT_AVATARS.length)],
-    status: 'available', mic: true, cam: false, screen: false, speaking: false, inMeeting: false, zone: 'entrance',
+    status: 'available', mic: false, cam: false, screen: false, speaking: false, inMeeting: false, zone: 'entrance',
   },
   players: {},
   chat: [],
