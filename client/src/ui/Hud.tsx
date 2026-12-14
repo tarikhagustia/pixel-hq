@@ -5,6 +5,7 @@ import { set, useStore } from '../state/store';
 import { emote, leaveMeeting, openDM, setStatus, toggleCam, toggleMic, toggleMusic, toggleScreen, walkToPlayer, zoomBy } from './actions';
 import { statusOf } from './PeoplePanel';
 import { Portrait } from './Portrait';
+import { isTouchDevice } from '../game/touch';
 
 const STATUSES: Array<{ id: Status; label: string; note: string }> = [
   { id: 'available', label: 'Available', note: 'Nearby people can hear you' },
@@ -106,7 +107,8 @@ export function Dock() {
 
 export function Hint() {
   const hint = useStore((s) => s.hint);
-  return hint ? <div className="hint">{hint}</div> : null;
+  if (!hint) return null;
+  return <div className="hint">{isTouchDevice() ? hint.replace(/^E — /, 'Ⓐ ') : hint}</div>;
 }
 
 export function MeetingBanner() {

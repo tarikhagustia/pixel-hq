@@ -9,6 +9,7 @@ import { drawAnim, getSprite, sortY, type AnimEnv } from './art/furniture';
 import { getDogSprite, getDuckSprite } from './art/npc';
 import { paintStatic } from './art/tiles';
 import { consume, endFrame, initInput, isDown } from './input';
+import { consumeTouchAction, touch } from './touch';
 import { buildMap, MAP_H, MAP_W, MEETING_DOOR, zoneAt, type OfficeMap, type Seat } from './map';
 import { makeCanvas, outline, rect } from './pixel';
 import { footstep, unlockAudio, type Surface } from './sfx';
@@ -119,6 +120,10 @@ export class Engine {
     if (isDown('arrowright', 'd')) ix += 1;
     if (isDown('arrowup', 'w')) iy -= 1;
     if (isDown('arrowdown', 's')) iy += 1;
+    // on-screen analog stick (mobile): magnitude scales speed, pushing to the rim runs
+    const stick = Math.hypot(touch.x, touch.y);
+    const stickActive = !ix && !iy && stick > 0.15;
+    if (stickActive) { ix = touch.x; iy = touch.y; }
     if (ix || iy) this.path = [];
 
     // follow click-path
@@ -135,7 +140,7 @@ export class Engine {
     const nearSeat = this.nearestFreeSeat();
     const nearRack = !local.seat && !local.ride && !nearSeat && this.nearRack();
     const nearNpc = !local.seat && !local.ride ? this.nearestNpc(st.players) : null;
-    if (consume('e') || consume(' ')) {
+    if (consume('e') || consume(' ') || consumeTouchAction()) {
       if (local.seat) this.standUp();
       else if (local.ride) this.setRide(false);
       else if (nearSeat) this.sit(nearSeat.id);
@@ -148,8 +153,9 @@ export class Engine {
     const moving = !!(ix || iy) && !local.seat;
     if (moving) {
       const len = Math.hypot(ix, iy);
-      const boost = isDown('shift');
-      const sp = (local.ride ? (boost ? RIDE_BOOST : RIDE) : boost ? RUN : WALK) * dt;
+      const boost = isDown('shift') || (stickActive && stick > 0.92);
+      const analog = stickActive ? Math.min(1, 0.35 + stick * 0.75) : 1;
+      const sp = (local.ride ? (boost ? RIDE_BOOST : RIDE) : boost ? RUN : WALK) * dt * analog;
       const vx = (ix / len) * sp, vy = (iy / len) * sp;
       if (Math.abs(ix) > Math.abs(iy) + 0.01) local.dir = ix > 0 ? 'right' : 'left';
       else if (iy) local.dir = iy > 0 ? 'down' : 'up';

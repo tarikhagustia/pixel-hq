@@ -1,25 +1,36 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { isTouchDevice } from '../game/touch';
 import { Engine } from '../game/engine';
 import { initMusic } from '../game/music';
-import { get, toast } from '../state/store';
+import { get, set, toast } from '../state/store';
 import { bindEngine, setStatus, toggleCam, toggleMic, toggleMusic, zoomBy } from './actions';
 import { ChatPanel } from './ChatPanel';
 import { Dock, Hint, MeetingBanner, PlayerCard, SelectedCard, Toasts, TopRight } from './Hud';
 import { MediaStrip } from './MediaStrip';
 import { PeoplePanel } from './PeoplePanel';
 import { SettingsModal } from './SettingsModal';
+import { TouchControls } from './TouchControls';
 
 const AWAY_AFTER_MS = 5 * 60 * 1000;
 
 export function Office() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [touchUI] = useState(isTouchDevice);
+  // compact layout for phones AND narrow desktop windows (e.g. DevTools responsive mode)
+  const [narrow, setNarrow] = useState(() => window.innerWidth < 760);
+  useEffect(() => {
+    const onResize = () => setNarrow(window.innerWidth < 760);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   useEffect(() => {
     const engine = new Engine(canvasRef.current!);
     bindEngine(engine);
     engine.start();
     const stopMusic = initMusic();
-    toast('Welcome in! Walk with WASD — get close to someone to talk.');
+    if (touchUI || window.innerWidth < 760) set((s) => ({ ui: { ...s.ui, chat: false } })); // keep the small screen clear; chat opens from the dock
+    toast(touchUI ? 'Welcome in! Drag the stick to walk — get close to someone to talk.' : 'Welcome in! Walk with WASD — get close to someone to talk.');
     return () => { engine.stop(); bindEngine(null); stopMusic(); };
   }, []);
 
@@ -59,7 +70,7 @@ export function Office() {
   }, []);
 
   return (
-    <div className="office">
+    <div className={`office ${touchUI ? 'touch' : ''} ${touchUI || narrow ? 'compact' : ''}`}>
       <canvas ref={canvasRef} className="world" />
       <div className="hud">
         <div className="top-left"><PlayerCard /></div>
@@ -69,6 +80,7 @@ export function Office() {
         <div className="right-col"><PeoplePanel /><ChatPanel /></div>
         <SelectedCard />
         <div className="bottom-center"><Hint /><Dock /></div>
+        {touchUI && <TouchControls />}
         <SettingsModal />
       </div>
     </div>
